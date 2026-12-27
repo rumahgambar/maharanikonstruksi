@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" width="420" height="360" fill="none" role="img" aria-label="Logo CV. Maharani">
+  <title>Logo CV. Maharani</title>
+  <defs>
+    <linearGradient id="mh-coral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF4760" />
+      <stop offset="55%" stop-color="#F73350" />
+      <stop offset="100%" stop-color="#E11D40" />
+    </linearGradient>
+    <linearGradient id="mh-coral-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E11D40" />
+      <stop offset="100%" stop-color="#C81637" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Globe Circle Ring -->
+  <circle
+    cx="222"
+    cy="182"
+    r="138"
+    stroke="url(#mh-coral)"
+    stroke-width="15"
+    stroke-linecap="round"
+  />
+  <!-- Subtle inner depth rim on outer circle -->
+  <circle
+    cx="222"
+    cy="182"
+    r="130"
+    stroke="url(#mh-coral-dark)"
+    stroke-width="2.5"
+    opacity="0.35"
+  />
+
+  <!-- Upper / Back Orbital Arc framing m & h -->
+  <path
+    d="M 92 128 C 122 86, 206 72, 286 92 C 330 103, 356 122, 362 140"
+    stroke="url(#mh-coral)"
+    stroke-width="10"
+    stroke-linecap="round"
+    fill="none"
+  />
+
+  <!-- Monogram Letter: m -->
+  <g transform="translate(106, 108) rotate(-18 46 38)">
+    <path
+      d="M 10 72 L 10 22 M 10 34 C 14 14, 42 12, 46 34 L 46 72 M 46 34 C 50 14, 78 12, 82 34 L 82 72"
+      stroke="url(#mh-coral)"
+      stroke-width="22"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      fill="none"
+    />
+  </g>
+
+  <!-- Monogram Letter: h -->
+  <g transform="translate(232, 92) rotate(-32 34 46)">
+    <path
+      d="M 14 10 L 14 84 M 14 48 C 20 26, 56 26, 62 48 L 62 84"
+      stroke="url(#mh-coral)"
+      stroke-width="22"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      fill="none"
+    />
+  </g>
+
+  <!-- Left Sweeping Ribbon / Crescent Extension -->
+  <path
+    d="M 92 128 C 44 150, 38 192, 96 218 C 124 230, 152 234, 178 232 C 138 225, 102 212, 84 192 C 62 168, 70 144, 98 130 Z"
+    fill="url(#mh-coral)"
+  />
+
+  <!-- Front Orbital Band -->
+  <path
+    d="M 62 184 C 102 224, 190 236, 286 208 C 328 196, 354 176, 362 140"
+    stroke="url(#mh-coral)"
+    stroke-width="11"
+    stroke-linecap="round"
+    fill="none"
+  />
+  <!-- Fine inner highlight on front orbital band -->
+  <path
+    d="M 88 199 C 136 226, 212 229, 288 205 C 322 194, 346 177, 357 150"
+    stroke="#FF6B81"
+    stroke-width="2"
+    stroke-linecap="round"
+    fill="none"
+    opacity="0.7"
+  />
+
+  <!-- Three Orbital Beads / Dots on Front Band -->
+  <circle cx="172" cy="222" r="20" fill="url(#mh-coral)" />
+  <circle cx="242" cy="218" r="15.5" fill="url(#mh-coral)" />
+  <circle cx="308" cy="195" r="11" fill="url(#mh-coral)" />
+</svg>
