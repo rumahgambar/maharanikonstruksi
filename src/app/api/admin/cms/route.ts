@@ -6,6 +6,7 @@ import {
   type CmsSectionKey,
 } from "@/lib/cms-store";
 import { invalidatePdfCache } from "@/lib/pdf-cache";
+import { requireAdminApi } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +37,9 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
+  const { errorResponse } = await requireAdminApi();
+  if (errorResponse) return errorResponse;
+
   try {
     const body = (await req.json()) as {
       section?: string;

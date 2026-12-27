@@ -5,6 +5,16 @@
 
 create extension if not exists "pgcrypto";
 
+-- 0. ADMIN USERS
+create table if not exists public.admin_users (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text unique not null,
+  full_name text not null,
+  role text not null default 'admin' check (role in ('superadmin', 'admin', 'estimator')),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
 -- Helper function: cek apakah user saat ini adalah admin
 create or replace function public.is_admin()
 returns boolean
@@ -18,16 +28,6 @@ as $$
     where id = auth.uid() and is_active = true
   );
 $$;
-
--- 0. ADMIN USERS
-create table if not exists public.admin_users (
-  id uuid primary key references auth.users(id) on delete cascade,
-  email text unique not null,
-  full_name text not null,
-  role text not null default 'admin' check (role in ('superadmin', 'admin', 'estimator')),
-  is_active boolean not null default true,
-  created_at timestamptz not null default now()
-);
 
 -- 1. PROJECTS (Portofolio Proyek)
 create table if not exists public.projects (

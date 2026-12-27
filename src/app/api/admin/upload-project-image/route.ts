@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { invalidatePdfCache } from "@/lib/pdf-cache";
+import { requireAdminApi } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -14,6 +15,9 @@ const ALLOWED_TYPES: Record<string, string> = {
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export async function POST(req: Request) {
+  const { errorResponse } = await requireAdminApi();
+  if (errorResponse) return errorResponse;
+
   try {
     const formData = await req.formData();
     const file = formData.get("file");

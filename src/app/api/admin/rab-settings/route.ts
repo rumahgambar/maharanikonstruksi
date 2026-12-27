@@ -6,6 +6,7 @@ import {
   rabConfigSchema,
   type RabConfig,
 } from "@/lib/rab-config";
+import { requireAdminApi } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -32,6 +33,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const { errorResponse } = await requireAdminApi();
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const parsed = rabConfigSchema.safeParse(body);

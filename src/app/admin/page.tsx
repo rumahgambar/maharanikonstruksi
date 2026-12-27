@@ -17,7 +17,9 @@ import {
   AlertCircle,
   Pencil,
   X,
+  LogOut,
 } from "lucide-react";
+import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { AdminRabSettings } from "@/components/AdminRabSettings";
 import { AdminArticlesManager } from "@/components/AdminArticlesManager";
 import { AdminContentManager } from "@/components/AdminContentManager";
@@ -43,12 +45,27 @@ type Tab =
   | "leads";
 
 export default function AdminPage() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("projects");
   const [projects, setProjects] = useState<Project[]>(PROJECTS);
   const [rfqs, setRfqs] = useState<RfqInquiry[]>(INITIAL_RFQ_DEMO);
   const [leads] = useState<PdfLead[]>(INITIAL_PDF_LEADS_DEMO);
 
   useEffect(() => {
+    fetch("/api/admin/auth/session")
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.authenticated && json.email) {
+          setAdminEmail(json.email);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => setAuthChecked(true));
+  }, []);
+
+  useEffect(() => {
+    if (!adminEmail) return;
     fetch("/api/admin/cms?section=projects")
       .then((r) => r.json())
       .then((json) => {
@@ -57,7 +74,12 @@ export default function AdminPage() {
         }
       })
       .catch(() => undefined);
-  }, []);
+  }, [adminEmail]);
+
+  async function handleLogout() {
+    await fetch("/api/admin/auth/logout", { method: "POST" });
+    setAdminEmail(null);
+  }
 
   async function persistProjects(next: Project[]) {
     setProjects(next);
@@ -280,6 +302,19 @@ export default function AdminPage() {
     URL.revokeObjectURL(url);
   }
 
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen bg-navy-950 flex items-center justify-center text-slate-400 text-sm gap-2">
+        <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+        Memeriksa sesi admin...
+      </div>
+    );
+  }
+
+  if (!adminEmail) {
+    return <AdminLoginForm onSuccess={(email) => setAdminEmail(email)} />;
+  }
+
   return (
     <div className="min-h-screen bg-navy-950 text-slate-100 py-10 blueprint-grid">
       {/* Hidden global file picker for changing any project photo */}
@@ -327,9 +362,19 @@ export default function AdminPage() {
               dan lead unduhan Company Profile PDF.
             </p>
           </div>
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold">
-            <Database className="w-4 h-4" />
-            Upload Foto Aktif · Siap Konek Supabase
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold">
+              <Database className="w-4 h-4" />
+              {adminEmail}
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 border border-slate-700 hover:border-rose-500/60 hover:text-rose-300 text-slate-300 text-xs font-bold transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Keluar
+            </button>
           </div>
         </div>
 
