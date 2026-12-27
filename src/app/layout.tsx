@@ -22,12 +22,39 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://maharanikonstruksi.web.id"
+  ),
   title: {
     default: "CV MAHARANI — Jasa Konstruksi Sipil, Jalan, Irigasi & Gedung Wonogiri",
     template: "%s | CV MAHARANI",
   },
   description:
-    "Jasa konstruksi terpercaya bersertifikat NIB & 6 SBU KBLI resmi (41015, 41016, 41019, 42101, 42102, 42201). Spesialis konstruksi gedung, jalan & jembatan, serta jaringan irigasi dan drainase di Wonogiri dan sekitarnya.",
+    "Jasa konstruksi bersertifikat NIB & 6 SBU KBLI resmi (41015, 41016, 41019, 42101, 42102, 42201). Spesialis konstruksi gedung, jalan & jembatan, serta jaringan irigasi dan drainase di Wonogiri dan sekitarnya.",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "/",
+    siteName: "CV MAHARANI",
+    title: "CV MAHARANI — Jasa Konstruksi Sipil, Jalan, Irigasi & Gedung Wonogiri",
+    description:
+      "Jasa konstruksi bersertifikat NIB & 6 SBU KBLI resmi (41015, 41016, 41019, 42101, 42102, 42201). Spesialis gedung, jalan & jembatan, serta irigasi dan drainase di Wonogiri.",
+    images: [
+      {
+        url: "/images/og-preview.jpg",
+        width: 1200,
+        height: 630,
+        alt: "CV MAHARANI — Jasa Konstruksi Sipil & Infrastruktur Wonogiri",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CV MAHARANI — Jasa Konstruksi Sipil, Jalan, Irigasi & Gedung Wonogiri",
+    description:
+      "Jasa konstruksi bersertifikat NIB & 6 SBU KBLI resmi (41015–42201) di Kabupaten Wonogiri.",
+    images: ["/images/og-preview.jpg"],
+  },
   icons: {
     icon: [{ url: "/images/logo-maharani.svg", type: "image/svg+xml" }],
     shortcut: "/images/logo-maharani.svg",
