@@ -7,7 +7,7 @@ import { ORG_STRUCTURE, PROJECT_WORKFLOW_STEPS } from "./data";
 const CACHE_DIR = path.join(process.cwd(), "data", "cache");
 const PDF_CACHE_FILE = path.join(CACHE_DIR, "company-profile.pdf");
 const META_CACHE_FILE = path.join(CACHE_DIR, "company-profile.meta.json");
-const CACHE_SCHEMA_VERSION = "v11";
+const CACHE_SCHEMA_VERSION = "v13";
 
 export function computeCmsHash(): string {
   const cms = getCmsData();

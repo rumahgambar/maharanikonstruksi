@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import QRCode from "qrcode";
+import sharp from "sharp";
 import { getCmsData } from "@/lib/cms-store";
 import {
   computeCmsHash,
@@ -47,30 +48,40 @@ const MR = 16;                // Right margin
 const CW = 210 - ML - MR;     // 178mm content width
 const TOTAL_PAGES = 12;
 
-function loadJpg(relPath: string): string | null {
+async function loadJpg(
+  relPath: string,
+  maxWidth = 1280,
+  quality = 75
+): Promise<string | null> {
   try {
     const abs = path.join(process.cwd(), "public", relPath);
     if (!fs.existsSync(abs)) return null;
-    return `data:image/jpeg;base64,${fs.readFileSync(abs).toString("base64")}`;
+    const optimized = await sharp(abs)
+      .resize({ width: maxWidth, withoutEnlargement: true })
+      .jpeg({ quality, mozjpeg: true })
+      .toBuffer();
+    return `data:image/jpeg;base64,${optimized.toString("base64")}`;
   } catch {
     return null;
   }
 }
 
-function loadPngData(relPath: string): { dataUrl: string; w: number; h: number } | null {
+async function loadPngData(
+  relPath: string,
+  maxWidth = 280
+): Promise<{ dataUrl: string; w: number; h: number } | null> {
   try {
     const cleanRel = relPath.replace(/^\//, "");
     const abs = path.join(process.cwd(), "public", cleanRel);
     if (!fs.existsSync(abs)) return null;
-    const buf = fs.readFileSync(abs);
-    // Read PNG IHDR width & height (big-endian uint32 at bytes 16..24)
-    if (buf.length < 24 || buf[0] !== 0x89 || buf[1] !== 0x50) return null;
-    const w = buf.readUInt32BE(16);
-    const h = buf.readUInt32BE(20);
+    const { data, info } = await sharp(abs)
+      .resize({ width: maxWidth, withoutEnlargement: true })
+      .png({ compressionLevel: 9, palette: true, quality: 82 })
+      .toBuffer({ resolveWithObject: true });
     return {
-      dataUrl: `data:image/png;base64,${buf.toString("base64")}`,
-      w,
-      h,
+      dataUrl: `data:image/png;base64,${data.toString("base64")}`,
+      w: info.width,
+      h: info.height,
     };
   } catch {
     return null;
@@ -342,16 +353,15 @@ export async function GET(req: Request) {
     orientation: "portrait",
     unit: "mm",
     format: "a4",
+    compress: true,
   });
 
-  const logoPng = loadPngData("images/logo-maharani.png");
-  const heroImg = loadJpg("images/hero-construction.jpg");
-  const kantorImg = loadJpg("images/kantor-maharani.jpg");
-  const gedungImg = loadJpg("images/proyek-kantor-puhpelem.jpg");
-  const jembatanImg = loadJpg("images/proyek-jalan-puhpelem.jpg");
-  const infraImg = loadJpg("images/proyek-irigasi-warung.jpg");
-  const irigasiKebonImg = loadJpg("images/proyek-irigasi-kebonagung.jpg");
-  const trotoirImg = loadJpg("images/proyek-trotoir-puhpelem.jpg");
+  const [logoPng, heroImg, kantorImg, gedungImg] = await Promise.all([
+    loadPngData("images/logo-maharani.png", 360),
+    loadJpg("images/hero-construction.jpg", 1280, 74),
+    loadJpg("images/kantor-maharani.jpg", 1280, 76),
+    loadJpg("images/proyek-kantor-puhpelem.jpg", 900, 74),
+  ]);
 
   // High-resolution scannable QR code synced dynamically with Admin Info Perusahaan
   const rawWebsite = (COMPANY_INFO.website || "https://maharanikonstruksi.web.id").trim();
@@ -1383,14 +1393,16 @@ export async function GET(req: Request) {
   const featuredList = PROJECTS.filter((p) => p.is_featured).slice(0, 3);
   const showcaseProjects =
     featuredList.length > 0 ? featuredList : PROJECTS.slice(0, 3);
-  const showcase = showcaseProjects.map((p) => {
-    const cleanRel = (p.image_url || "").replace(/^\/+/, "");
-    const dynamicImg = cleanRel ? loadJpg(cleanRel) : null;
-    return {
-      p,
-      img: dynamicImg || gedungImg,
-    };
-  });
+  const showcase = await Promise.all(
+    showcaseProjects.map(async (p) => {
+      const cleanRel = (p.image_url || "").replace(/^\/+/, "");
+      const dynamicImg = cleanRel ? await loadJpg(cleanRel, 900, 74) : null;
+      return {
+        p,
+        img: dynamicImg || gedungImg,
+      };
+    })
+  );
 
   showcase.forEach(({ p, img }, idx) => {
     const y = 60 + idx * 71;
@@ -1577,11 +1589,14 @@ export async function GET(req: Request) {
   );
 
   const eqImgCache = new Map<string, { dataUrl: string; w: number; h: number } | null>();
-  EQUIPMENT_LIST.forEach((e) => {
-    if (e.image_url && !eqImgCache.has(e.image_url)) {
-      eqImgCache.set(e.image_url, loadPngData(e.image_url));
-    }
-  });
+  const uniqueEqUrls = Array.from(
+    new Set(EQUIPMENT_LIST.map((e) => e.image_url).filter((u): u is string => Boolean(u)))
+  );
+  await Promise.all(
+    uniqueEqUrls.map(async (url) => {
+      eqImgCache.set(url, await loadPngData(url, 260));
+    })
+  );
 
   autoTable(doc, {
     startY: 57,
@@ -1731,9 +1746,9 @@ export async function GET(req: Request) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(17.5);
   doc.setTextColor(...WHITE);
-  doc.text("Siap Menjadi Mitra Konstruksi &", ML + 10, cY + 45);
+  doc.text("Siap Mendukung Setiap", ML + 10, cY + 45);
   doc.setTextColor(...AMBER_400);
-  doc.text("Proyek Konstruksi Anda.", ML + 10, cY + 53);
+  doc.text("Proyek Infrastruktur Anda.", ML + 10, cY + 53);
 
   doc.setDrawColor(45, 62, 92);
   doc.line(ML + 10, cY + 59, ML + CW - 10, cY + 59);
