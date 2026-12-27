@@ -41,7 +41,7 @@ export const metadata: Metadata = {
       "Jasa konstruksi bersertifikat NIB & 6 SBU KBLI resmi (41015, 41016, 41019, 42101, 42102, 42201). Spesialis gedung, jalan & jembatan, serta irigasi dan drainase di Wonogiri.",
     images: [
       {
-        url: "/images/og-preview.jpg",
+        url: "/images/og-landing.jpg",
         width: 1200,
         height: 630,
         alt: "CV MAHARANI — Jasa Konstruksi Sipil & Infrastruktur Wonogiri",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     title: "CV MAHARANI — Jasa Konstruksi Sipil, Jalan, Irigasi & Gedung Wonogiri",
     description:
       "Jasa konstruksi bersertifikat NIB & 6 SBU KBLI resmi (41015–42201) di Kabupaten Wonogiri.",
-    images: ["/images/og-preview.jpg"],
+    images: ["/images/og-landing.jpg"],
   },
   icons: {
     icon: [{ url: "/images/logo-maharani.svg", type: "image/svg+xml" }],
