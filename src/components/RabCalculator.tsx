@@ -15,8 +15,9 @@ export function RabCalculator() {
   const [config, setConfig] = useState<RabConfig>(DEFAULT_RAB_CONFIG);
   const [category, setCategory] = useState<CalcCategory>("gedung");
   const [tier, setTier] = useState<QualityTier>("standar");
-  const [region, setRegion] = useState("jawa");
+  const [region, setRegion] = useState("jateng_diy");
   const [area, setArea] = useState(500);
+  const [areaInput, setAreaInput] = useState("500");
   const [floors, setFloors] = useState(2);
 
   useEffect(() => {
@@ -142,18 +143,42 @@ export function RabCalculator() {
               min={config.baseRates[category].minArea}
               max={config.baseRates[category].maxArea}
               step={50}
-              value={area}
-              onChange={(e) => setArea(Number(e.target.value))}
+              value={Math.min(
+                config.baseRates[category].maxArea,
+                Math.max(config.baseRates[category].minArea, area)
+              )}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                setArea(next);
+                setAreaInput(String(next));
+              }}
               className="w-full accent-amber-500 cursor-pointer"
             />
             <input
               type="number"
-              min={50}
-              value={area}
-              onChange={(e) =>
-                setArea(Math.max(50, Number(e.target.value) || 50))
-              }
-              className="mt-2 w-full rounded-lg border border-slate-700 bg-navy-950 px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              min={1}
+              value={areaInput}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setAreaInput(raw);
+                const parsed = Number(raw);
+                if (raw !== "" && Number.isFinite(parsed) && parsed > 0) {
+                  setArea(parsed);
+                }
+              }}
+              onBlur={() => {
+                const parsed = Number(areaInput);
+                if (areaInput.trim() === "" || !Number.isFinite(parsed) || parsed < 1) {
+                  const fallback = config.baseRates[category].minArea;
+                  setArea(fallback);
+                  setAreaInput(String(fallback));
+                } else {
+                  setArea(parsed);
+                  setAreaInput(String(parsed));
+                }
+              }}
+              placeholder="Masukkan luas (m²)"
+              className="mt-2 w-full rounded-lg border border-slate-700 bg-navy-950 px-3 py-2 text-sm font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
           </div>
 
